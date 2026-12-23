@@ -9,3 +9,4 @@ A static website: plain HTML, CSS and JavaScript, with no build step and no paid
 - To try it on your computer, open `index.html` in a browser.
 
 Uses [three.js](https://threejs.org) (MIT licence) and the Antonio and Albert Sans fonts (SIL Open Font License, see `fonts/`).
+- After changing a file in `js/` or `css/`, change its `?v=` value in `index.html`, so visitors get the new file at once.
