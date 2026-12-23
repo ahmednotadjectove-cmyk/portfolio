@@ -2368,12 +2368,15 @@
             .sub(V(0, d.y, 0))
             .normalize(),
           z = d.w / 0.46;
-        u.y = Math.max(u.y, 0.05);
+        /* The portrait is seen straight on, so the face keeps its true proportions. */
+        if (d.side) u.set(0, 0, 1);
+        else u.y = Math.max(u.y, 0.05);
         P.set(0, d.y, 0).addScaledVector(u, z);
         L.set(0, d.y - z * (d.lift || 0.21), 0);
         /* side moves the object to the right of the screen. */
         P.x -= d.side || 0;
         L.x -= d.side || 0;
+        if (d.side) P.y = (d.y + L.y) / 2;
       }
     };
     const draw = () => {

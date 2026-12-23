@@ -1081,3 +1081,15 @@ noscript {
     line-height: 1.45;
   }
 }
+/* A phone held sideways: the track list opens in two columns, clear of the bottom bar. */
+@media (max-height: 480px) {
+  #resume .sheet {
+    max-width: 46vw;
+    gap: 4px 18px;
+    font-size: 15px;
+  }
+  #tl:not([hidden]) {
+    display: grid;
+    grid-template-columns: auto auto;
+  }
+}
