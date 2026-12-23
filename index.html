@@ -17,7 +17,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="images/icon.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/antonio.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/style.css?v=159aa09c">
+<link rel="preload" href="fonts/albert-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css?v=79cb9df4">
+<script>
+/* Phones get a smaller copy of the portrait. */
+{const s=document.createElement('script');s.id='photo';s.src=Math.min(screen.width,screen.height)<600?'js/portrait-small.js?v=00c8b979':'js/portrait.js?v=bc6216c0';document.head.append(s)}
+</script>
 </head>
 <body>
 <noscript><h1>Ahmed Abdul Maqsoud Hassan</h1><p>Aspiring AI Engineer. Please turn on JavaScript to see the full site.</p></noscript>
@@ -25,8 +30,7 @@
 <header><nav aria-label="Main menu"><button data-go="home">Home</button><button data-go="about">About</button><div class="tracks"><button id="tk" aria-expanded="false" aria-controls="tl">Tracks<svg width="11" height="8" viewBox="0 0 11 8" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m1 1.5 4.5 4.5L10 1.5"/></svg></button><ul id="tl" hidden><li><button data-go="ml">Machine Learning</button></li><li><button data-go="dl">Deep Learning</button></li><li><button data-go="nlp">Natural Language Processing (NLP)</button></li><li><button data-go="cv">Computer Vision</button></li><li><button data-go="gen">Generative AI</button></li><li><button data-go="agentic">Agentic AI</button></li></ul></div><button data-go="projects">Projects</button><button data-go="resume">CV</button><button data-go="contact">Contact</button></nav></header><main id="app"></main>
 <nav class="reel" aria-label="Scenes"><ol id="reel"></ol><button class="arr" id="pv" aria-label="Previous scene"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3 6 9l6 6"/></svg></button><button class="arr" id="nx" aria-label="Next scene"><svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><path d="m6 3 6 6-6 6"/></svg></button></nav>
 <script src="js/content.js?v=9a784e86"></script>
-<script src="js/portrait.js?v=44209f85"></script>
+<script src="js/app.js?v=9f66d1af"></script>
 <script src="js/three.min.js?v=7a7802bf"></script>
-<script src="js/app.js?v=bfbbc983"></script>
 </body>
 </html>

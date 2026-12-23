@@ -1093,3 +1093,12 @@ noscript {
     grid-template-columns: auto auto;
   }
 }
+/* On laptops and wider the menu starts at the left edge, in line with the text. */
+@media (min-width: 821px) {
+  header {
+    justify-content: flex-start;
+  }
+  header nav {
+    margin-left: -10px;
+  }
+}

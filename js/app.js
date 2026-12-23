@@ -2017,30 +2017,6 @@
             this.ring.material.opacity = b * 0.6;
             this.man.material.color.setScalar(mix(0.03, 1, b));
             this.man.material.opacity = part(k, 0, 0.12);
-            comet.forEach((c) => (c.visible = false));
-          };
-          /* One lap takes about fourteen seconds. */
-          const comet = Array.from({ length: 26 }, (_, i) => {
-            const c = back(aura(0, 0, -1.4, i ? 0.42 * (1 - i / 30) : 1.15, 1), 3);
-            c.visible = false;
-            return c;
-          });
-          let m0 = 0;
-          this.rest = () => {
-            m0 = performance.now();
-          };
-          this.idle = (m) => {
-            const u = m - m0,
-              on = clamp(u / 1800),
-              b = Math.sin(u / 1900);
-            comet.forEach((c, i) => {
-              const a = 2.5 - u / 2230 + i * 0.03;
-              c.visible = true;
-              c.position.set(0.7 + 4.265 * Math.cos(a), 5.35 + 4.265 * Math.sin(a), -1.4);
-              c.material.opacity = on * (i ? 0.75 * Math.pow(1 - i / 26, 1.6) : 1);
-            });
-            this.halo.material.opacity = 0.75 + 0.13 * b * on;
-            this.disc.scale.setScalar(1 + 0.012 * b * on);
           };
         },
       },
@@ -2590,7 +2566,11 @@
         kick();
       });
     gl.size();
-    if (!reduced) enter(false);
+    if (!reduced) {
+      enter(false);
+      /* The opening joins its move a quarter of the way in, so the scene shows sooner. */
+      t0 -= list[cur].ms * 0.25;
+    }
     setTimeout(warm, 2300);
   };
 
@@ -2857,26 +2837,30 @@
   addEventListener('hashchange', () => show(at()));
   show(at(), true);
   /* The signs in the scenes are drawn with the title typeface, so wait for it, briefly. */
-  const face = new Image();
-  face.src = window.PORTRAIT;
-  Promise.race([
+  const face = new Image(),
+    settled = (e, ok) => new Promise((r) => (ok() ? r() : ['load', 'error'].forEach((n) => e.addEventListener(n, r))));
+  /* The text is already on screen here; the portrait and the 3D engine arrive behind it. */
+  const photo = settled($('#photo'), () => window.PORTRAIT).then(() => {
+    face.src = window.PORTRAIT;
+    return face.decode();
+  });
+  const engine = new Promise((r) => (document.readyState === 'loading' ? addEventListener('DOMContentLoaded', r) : r()));
+  const fonts = Promise.race([
     Promise.all([
-      face.decode(),
       document.fonts.load('400 66px Antonio'),
       document.fonts.load('400 37px "Albert Sans"'),
       document.fonts.load('500 36px "Albert Sans"'),
     ]),
     new Promise((r) => setTimeout(r, 2500)),
-  ])
-    .catch(() => {})
-    .then(() => {
-      try {
-        start();
-      } catch (e) {
-        console.warn('3D scene unavailable, using the flat background', e);
-        gl = null;
-        $('#gl').style.display = 'none';
-        document.body.classList.add('flat');
-      }
-    });
+  ]);
+  Promise.allSettled([photo, engine, fonts]).then(() => {
+    try {
+      start();
+    } catch (e) {
+      console.warn('3D scene unavailable, using the flat background', e);
+      gl = null;
+      $('#gl').style.display = 'none';
+      document.body.classList.add('flat');
+    }
+  });
 }
