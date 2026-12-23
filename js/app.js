@@ -447,7 +447,7 @@
         w: 7.6,
         y: 3.3,
         ms: 2800,
-        openMs: 2400,
+        openMs: 1800,
         l: [
           [-7, 10, 8, 0, 3, 0, 2.1, 0.42],
           [7, 8, -8, 0, 3, 0, 2.6, 0.5, '#a78bfa'],
@@ -618,8 +618,8 @@
           [-1, 2.8, 7.5],
           [0, 2.7, 0],
         ],
-        w: 15,
-        lift: 0.31,
+        w: 6.6,
+        lift: 0.19,
         y: 2.7,
         l: [[-4, 11, 6, 0, 2, 0, 1.7, 0.32]],
         build() {
@@ -1969,9 +1969,10 @@
           [0.4, 5.6, 8.6],
           [0.7, 5.9, 0],
         ],
-        w: 8.4,
+        w: 9,
         y: 4.4,
-        lift: 0.19,
+        lift: 0.145,
+        side: 0.8,
         ms: 3000,
         l: [
           [0, 11, -8, 0, 0, 3, 2.4, 0.7, '#a78bfa'],
@@ -2310,14 +2311,27 @@
     });
     const list = scenes.map((s) => D2[s[0]] || D[s[0]]),
       all = list;
-    all.forEach((d) => {
-      G = d.g = new T.Group();
+    /* Fixed starting numbers keep every scene's scatter the same on each visit. */
+    const seeds = [
+      11, 11, 208092734, 1015358507, 1015358507, 1015358507, 1220500712, 538891612, 538891612, 1327773410, 1327773410, 1327773410,
+      1327773410,
+    ];
+    /* A scene is built the first time it is needed; the rest follow quietly after the opening. */
+    all.forEach((d, i) => {
+      d.g = new T.Group();
       d.g.visible = false;
-      W.add(G);
+      d.seed = seeds[i];
+      d.ms = (d.ms || 2200) * 0.75;
+      W.add(d.g);
+    });
+    const ready = (d) => {
+      if (d.built) return;
+      d.built = true;
+      G = d.g;
+      sd = d.seed;
       d.build();
       d.set = d.set || (() => {});
-      d.ms = d.ms || 2200;
-    });
+    };
 
     let mode = '',
       t0 = 0,
@@ -2331,6 +2345,7 @@
       tx = 0,
       ty = 0,
       wait = 0,
+      odd = false,
       last = 0,
       live = 0;
     const pos = V(0, 0, 0),
@@ -2356,6 +2371,9 @@
         u.y = Math.max(u.y, 0.05);
         P.set(0, d.y, 0).addScaledVector(u, z);
         L.set(0, d.y - z * (d.lift || 0.21), 0);
+        /* side moves the object to the right of the screen. */
+        P.x -= d.side || 0;
+        L.x -= d.side || 0;
       }
     };
     const draw = () => {
@@ -2380,7 +2398,8 @@
             .add(l1);
         look.lerpVectors(l0, l1, e);
         d.set(k);
-        R.shadowMap.needsUpdate = true;
+        /* On phones the shadows follow every second frame, which keeps the move smooth. */
+        if (k >= 1 || !tall() || (odd = !odd)) R.shadowMap.needsUpdate = true;
         if (k >= 1) {
           mode = '';
           d.rest && d.rest();
@@ -2421,8 +2440,9 @@
       raf || (raf = requestAnimationFrame(frame));
     };
     const enter = (now) => {
+      const d = list[cur];
+      ready(d);
       live = cur;
-      const d = list[live];
       all.forEach((q) => (q.g.visible = q === d));
       light(d.l);
       door = doorTo = 0;
@@ -2493,7 +2513,7 @@
         wait = setTimeout(() => {
           document.body.classList.remove('dip');
           enter(false);
-        }, 370);
+        }, 270);
       },
       door(on) {
         if (live !== cur) return;
@@ -2543,6 +2563,7 @@
       if (w >= all.length) return;
       if (!mode && !all[w].warm) {
         const v = all.map((d) => d.g.visible);
+        ready(all[w]);
         all.forEach((d, i) => (d.g.visible = i === w));
         all[w].set(1);
         R.shadowMap.needsUpdate = true;
@@ -2567,7 +2588,7 @@
       });
     gl.size();
     if (!reduced) enter(false);
-    setTimeout(warm, 2600);
+    setTimeout(warm, 2300);
   };
 
   /* ---------- Moving between scenes ---------- */
@@ -2623,7 +2644,7 @@
       sec.classList.add('open');
       sec.scrollTop = 0;
       gl && gl.door(true);
-      turn.t = setTimeout(() => form(true), gl && !reduced ? 1150 : 0);
+      turn.t = setTimeout(() => form(true), gl && !reduced ? 860 : 0);
       $('#shut').focus({ preventScroll: true });
     } else {
       const was = sec.classList.contains('open');
@@ -2635,7 +2656,7 @@
             sec.classList.remove('open');
             $('#door').focus({ preventScroll: true });
           },
-          gl && !reduced ? 750 : 0,
+          gl && !reduced ? 560 : 0,
         );
       } else sec.classList.remove('open');
     }
@@ -2669,10 +2690,10 @@
     $('#nx').disabled = i === scenes.length - 1;
     $('.scene.on').scrollTop = 0;
     if (!now) {
-      busy = performance.now() + 1500;
+      busy = performance.now() + 1100;
       document.body.classList.add('cut');
       clearTimeout(show.c);
-      show.c = setTimeout(() => document.body.classList.remove('cut'), 900);
+      show.c = setTimeout(() => document.body.classList.remove('cut'), 680);
     }
     gl && gl.to(now);
     try {
